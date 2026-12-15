@@ -7,10 +7,14 @@ If the fake drifts from real behaviour, this suite is where it shows up.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 
+from agent_bridge.agents.acp.config import AcpConfig
+from agent_bridge.agents.acp.controller import AcpController
 from agent_bridge.agents.claude.controller import ClaudeController
 from agent_bridge.agents.codex.controller import CodexController
 from agent_bridge.agents.opencode.controller import OpencodeController
@@ -25,6 +29,7 @@ from tests.conftest import (
 )
 from tests.fakes import (
     FakeAgentController,
+    acp_cli,
     claude_cli,
     codex_cli,
     opencode_cli,
@@ -38,15 +43,19 @@ type ControllerFactory = Callable[..., AgentController]
 pytestmark = pytest.mark.integration
 
 
-@pytest.fixture(params=["claude", "pi", "codex", "opencode", "fake"])
+@pytest.fixture(params=["claude", "pi", "codex", "opencode", "acp", "fake"])
 def make_controller(
     request: pytest.FixtureRequest,
+    tmp_path: Path,
     fake_claude: FakeClaudeFactory,
     fake_pi: FakePiFactory,
     fake_codex: FakeCodexFactory,
     fake_opencode: FakeOpencodeFactory,
 ) -> ControllerFactory:
     def make(*, text: str = "hello", error: bool = False) -> AgentController:
+        if request.param == "acp":
+            args = (acp_cli.__file__, "error" if error else "load", text)
+            return AcpController(AcpConfig(tmp_path, sys.executable, args, 5))
         if request.param == "claude":
             steps = (
                 [claude_cli.result("boom", is_error=True)]

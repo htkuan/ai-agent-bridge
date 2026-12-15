@@ -7,7 +7,7 @@
 # structured part.
 #
 # Only five sections are recognised — [claude.profiles.*], [pi.profiles.*],
-# [codex.profiles.*], [opencode.profiles.*] and [slack.channel_profiles] —
+# [codex.profiles.*], [opencode.profiles.*], [acp.profiles.*] and [slack.channel_profiles] —
 # anything else fails startup, as does any unknown field inside a profile.
 
 # --- Named profiles -------------------------------------------------------
@@ -71,3 +71,10 @@ infra-ops = "infra"
 quick-qa = "quick"
 code-review = "reviewer"
 oc-dev = "oc"
+
+# ACP v1 over stdio. Uncomment after installing and authenticating the agent.
+# [acp.profiles.review]
+# command = "opencode"
+# args = ["acp"]
+# work_dir = "/repos/backend"
+# timeout_seconds = 600

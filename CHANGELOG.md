@@ -2,6 +2,72 @@
 
 <!-- version list -->
 
+## v0.14.0 (2026-12-18)
+
+### Build System
+
+- Add a Makefile as the one entry point for every check
+  ([`5f49ec2`](https://github.com/htkuan/ai-agent-bridge/commit/5f49ec27a960b80a0b0b0072939cf435f7a7609c))
+
+- Bump gitpython to 3.1.59 to clear PYSEC-2026-3785..3788
+  ([`0a67683`](https://github.com/htkuan/ai-agent-bridge/commit/0a67683ec35fb6be47000a5e0cb02197eccc4acb))
+
+### Chores
+
+- Add semgrep rules encoding the project's architecture conventions
+  ([`3deae8e`](https://github.com/htkuan/ai-agent-bridge/commit/3deae8e100bf838652131355c5f1c53ed720693a))
+
+- Sync shared rules from Aim (44ebd12)
+  ([`00b50ca`](https://github.com/htkuan/ai-agent-bridge/commit/00b50caaf195931181e079fbdfadebd017aacf07))
+
+- Sync shared rules from Aim (b848e3a)
+  ([`dd4289b`](https://github.com/htkuan/ai-agent-bridge/commit/dd4289b7c935860b5a8a41d128b9cb7cf7d6b945))
+
+### Continuous Integration
+
+- Call the make targets instead of inlining the commands
+  ([`be6623f`](https://github.com/htkuan/ai-agent-bridge/commit/be6623f5e9bdbc6dc6b495f0e59bbbe3d2bfe451))
+
+- **release**: Pin gitpython below 3.1.60 so semantic-release can load config
+  ([`d7d8607`](https://github.com/htkuan/ai-agent-bridge/commit/d7d86074b52d10746e057699abf3397672bed88b))
+
+### Documentation
+
+- Describe the platform harness and the live-platform tier
+  ([`ee963ce`](https://github.com/htkuan/ai-agent-bridge/commit/ee963ced4199b157f3bca5856e85c24534727e30))
+
+- Move shared agent instructions to AGENTS.md
+  ([`5d51148`](https://github.com/htkuan/ai-agent-bridge/commit/5d511484d7c5667fd0187d5ede4c779654e6a02a))
+
+- **design**: Record the platform adapter architecture and testing standard
+  ([`f0fac72`](https://github.com/htkuan/ai-agent-bridge/commit/f0fac72aabd38608c7fead569f0b1eb0e0aeb28e))
+
+- **testing**: Separate the two meanings of "tier"
+  ([`451c24b`](https://github.com/htkuan/ai-agent-bridge/commit/451c24b579ec116b45d4da1bcab9e2c1ff999ccf))
+
+### Features
+
+- **agents**: Support named ACP v1 profiles over stdio
+  ([`b5ec8bf`](https://github.com/htkuan/ai-agent-bridge/commit/b5ec8bf0d3a46a67210d9200739381918796546f))
+
+### Testing
+
+- **e2e**: Assert the agent's own reason in the missing-CLI scenario
+  ([`122d4df`](https://github.com/htkuan/ai-agent-bridge/commit/122d4dfc07b13bfb539f08cb59a6c5173b13cc40))
+
+- **e2e**: Assert the missing-CLI notice carries its reason
+  ([`c300288`](https://github.com/htkuan/ai-agent-bridge/commit/c30028830d51fc21285aa712f0d4cf515ab2e5bb))
+
+- **e2e**: Drive the webhook platform over real sockets
+  ([`1907e41`](https://github.com/htkuan/ai-agent-bridge/commit/1907e41d69669e08ed33d36dab3ba7bf996e682f))
+
+- **e2e**: Make the live controller suite a declarative tiered matrix
+  ([`47c372d`](https://github.com/htkuan/ai-agent-bridge/commit/47c372d8cbe1d02619820565f95dbea801909762))
+
+- **platforms**: Give every platform one harness and retire local routers
+  ([`2a19a97`](https://github.com/htkuan/ai-agent-bridge/commit/2a19a976623f9da4d6c07d2e1c021c9d81d04eea))
+
+
 ## v0.13.1 (2026-08-25)
 
 ### Bug Fixes

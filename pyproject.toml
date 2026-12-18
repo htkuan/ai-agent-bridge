@@ -15,6 +15,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
 dependencies = [
+    "agent-client-protocol>=1.1,<2",
     "python-dotenv>=1.0.0",
 ]
 

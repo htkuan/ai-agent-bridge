@@ -142,6 +142,7 @@ AppConfig            (src/agent_bridge/config.py)  ← app.py builds the system 
 ├── pi_profiles      dict[str, PiConfig]           → one named PiController per profile (no env-built default; names are one global namespace across all agent types)
 ├── codex_profiles   dict[str, CodexConfig]        → one named CodexController per profile (no env-built default, same namespace)
 ├── opencode_profiles dict[str, OpencodeConfig]    → one named OpencodeController per profile (no env-built default, same namespace)
+├── acp_profiles     dict[str, AcpConfig]         → ACP v1 stdio controllers, one per profile
 ├── default_agent    str | None                    → where agent=None routes: a profile name, or None for the env-built Claude controller (validated against the registry at boot)
 ├── SlackConfig     | None                         → SlackAdapter    (None ⇒ not configured)
 ├── HeartbeatConfig | None                         → HeartbeatAdapter (None ⇒ disabled)
@@ -168,7 +169,7 @@ AppConfig            (src/agent_bridge/config.py)  ← app.py builds the system 
   memory stay cheap and side-effect free.
 - **The profiles file**: `AGENT_BRIDGE_PROFILES_PATH` points at a TOML file holding the
   *structured* part of the config — named agent profiles (`[claude.profiles.<name>]`,
-  `[pi.profiles.<name>]`, `[codex.profiles.<name>]`, `[opencode.profiles.<name>]`;
+  `[pi.profiles.<name>]`, `[codex.profiles.<name>]`, `[opencode.profiles.<name>]`, `[acp.profiles.<name>]`;
   unset fields inherit that agent's env-built base) and the Slack channel→profile map
   (`[slack.channel_profiles]`). Profile names are one global routing namespace across
   agent types — a name defined by two agents fails startup, and channel mappings may
@@ -292,6 +293,14 @@ AppConfig            (src/agent_bridge/config.py)  ← app.py builds the system 
 10. Add documentation in `docs/platforms/{name}.md`
 
 ### Adding a new agent
+
+For ACP v1 agents, add an `[acp.profiles.<name>]` table with explicit
+`command` and `work_dir` (see `docs/agents/acp.md`). The bidirectional
+`AcpController` implements `AgentController` directly. Controllers that need
+immediate cleanup for non-resumable requests may implement `EphemeralCleanup`.
+The pipeline runs this hook in a finally block after invocation.
+
+For a custom CLI integration:
 
 1. Create `agents/{name}/config.py` — config with `from_env(env)` + `_validate()` (called from `__post_init__`), parsing through `agent_bridge/env.py`; put any filesystem/git probes in `check_prerequisites()` and call it from `app.run()`
 2. Create `agents/{name}/controller.py` — subclass `CliAgentController[YourRunState]` (`agents/base.py`). The `AgentController` protocol stays the contract; the base is the shared subprocess engine. Implement `build_command()` (the CLI invocation), `new_run_state()`, and `parse_line()` (stdout line → `BridgeEvent`s, setting `state.terminal` on the stream's terminal event so the engine stops reading instead of waiting for EOF). CLIs without a terminal event override `on_stream_end()` to synthesize the final `Completion` from the accumulated state at EOF. Override `cleanup_session()` if the agent keeps per-session resources (worktrees, session files, id mappings) — the app's cleanup loop calls it for every purged session

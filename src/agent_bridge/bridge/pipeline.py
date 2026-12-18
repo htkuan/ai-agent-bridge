@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from agent_bridge.bridge.events import BridgeEvent, Processing
-from agent_bridge.bridge.protocols import AgentController
+from agent_bridge.bridge.protocols import AgentController, EphemeralCleanup
 from agent_bridge.bridge.request import BridgeRequest
 
 
@@ -81,11 +81,15 @@ async def run_agent(ctx: TurnContext) -> AsyncIterator[BridgeEvent]:
         )
     yield Processing()
     request = ctx.request
-    async for event in controller.run(
-        session_id,
-        request.text,
-        ctx.is_new,
-        context=request.context,
-        system_prompt=request.system_prompt,
-    ):
-        yield event
+    try:
+        async for event in controller.run(
+            session_id,
+            request.text,
+            ctx.is_new,
+            context=request.context,
+            system_prompt=request.system_prompt,
+        ):
+            yield event
+    finally:
+        if not request.resumable and isinstance(controller, EphemeralCleanup):
+            await controller.cleanup_ephemeral(session_id)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from agent_bridge.bridge.events import BridgeEvent
 from agent_bridge.bridge.request import BridgeRequest
@@ -37,6 +37,13 @@ class AgentController(Protocol):
         must be a cheap no-op, and it must never raise for one it did own.
         """
         ...
+
+
+@runtime_checkable
+class EphemeralCleanup(Protocol):
+    """Opt in to releasing per-turn resources for IDs outside the TTL store."""
+
+    async def cleanup_ephemeral(self, session_id: str) -> None: ...
 
 
 class MessageRouter(Protocol):

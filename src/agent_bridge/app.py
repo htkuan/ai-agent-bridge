@@ -9,6 +9,7 @@ import signal
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from agent_bridge.agents.acp.controller import AcpController
 from agent_bridge.agents.claude.controller import ClaudeController
 from agent_bridge.agents.codex.controller import CodexController
 from agent_bridge.agents.opencode.controller import OpencodeController
@@ -146,26 +147,19 @@ def _check_agent_prerequisites(config: AppConfig) -> None:
     in AGENT_BRIDGE_* terms; point at the profile actually holding the bad
     value."""
     config.claude.check_prerequisites()
-    for name, profile in config.claude_profiles.items():
-        try:
-            profile.check_prerequisites()
-        except ValueError as e:
-            raise ValueError(f"claude.profiles.{name}: {e}") from e
-    for name, pi_profile in config.pi_profiles.items():
-        try:
-            pi_profile.check_prerequisites()
-        except ValueError as e:
-            raise ValueError(f"pi.profiles.{name}: {e}") from e
-    for name, codex_profile in config.codex_profiles.items():
-        try:
-            codex_profile.check_prerequisites()
-        except ValueError as e:
-            raise ValueError(f"codex.profiles.{name}: {e}") from e
-    for name, opencode_profile in config.opencode_profiles.items():
-        try:
-            opencode_profile.check_prerequisites()
-        except ValueError as e:
-            raise ValueError(f"opencode.profiles.{name}: {e}") from e
+    registries = (
+        ("claude", config.claude_profiles),
+        ("pi", config.pi_profiles),
+        ("codex", config.codex_profiles),
+        ("opencode", config.opencode_profiles),
+        ("acp", config.acp_profiles),
+    )
+    for kind, profiles in registries:
+        for name, profile in profiles.items():
+            try:
+                profile.check_prerequisites()
+            except ValueError as e:
+                raise ValueError(f"{kind}.profiles.{name}: {e}") from e
 
 
 def _log_startup_config(config: AppConfig) -> None:
@@ -233,6 +227,9 @@ def _build_named_controllers(config: AppConfig) -> dict[str, AgentController]:
             name: OpencodeController(profile)
             for name, profile in config.opencode_profiles.items()
         }
+    )
+    named.update(
+        {name: AcpController(profile) for name, profile in config.acp_profiles.items()}
     )
     return named
 
